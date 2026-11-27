@@ -34,7 +34,7 @@ if (!index.includes("seal.html?view=set") || !index.includes("materials=1") || !
 if (!rels.includes("objects/yongzhong/seal.glb")) fail.push("missing slim yongzhong seal.glb");
 if (rels.includes("objects/yongzhong/model.glb")) fail.push("full-size yongzhong model.glb was shipped");
 const sealHtml = readFileSync(join(dist, "seal.html"), "utf8");
-if (!sealHtml.includes("/wanwuyin/")) fail.push("seal.html is missing the /wanwuyin/ base");
+if (!/<script\b[^>]*\bsrc="\.\/assets\//.test(sealHtml)) fail.push("seal.html is missing a relative script URL");
 const seals = JSON.parse(readFileSync(join(dist, "seals.json"), "utf8"));
 for (const seal of seals) if (!rels.includes(seal.glb)) fail.push(`missing ${seal.glb}`);
 if (fail.length) {

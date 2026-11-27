@@ -3,9 +3,9 @@ import { join, relative } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 
 // Dev keeps every page, including 万物有声, at the site root.
-// Production is the GitHub Pages project site: https://zicheng-yu.github.io/wanwuyin/
+// Relative assets work at both the GitHub Pages subpath and a custom domain root.
 export default defineConfig(({ mode }) => ({
-  base: mode === "production" ? "/wanwuyin/" : "/",
+  base: mode === "production" ? "./" : "/",
   define: { __WANWUYIN_STATIC__: JSON.stringify(mode === "production") },
   server: {
     proxy: { "/api": "http://127.0.0.1:8000" },

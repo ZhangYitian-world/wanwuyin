@@ -30,6 +30,7 @@ declare const __WANWUYIN_STATIC__: boolean;
 const staticDemo = __WANWUYIN_STATIC__;
 toggle.checked = staticDemo || new URLSearchParams(location.search).get("offline") === "1";
 if (staticDemo) {
+  toggle.disabled = true;
   const note = document.querySelector(".flow-card p");
   if (note) note.textContent = "这是静态演示。线上不连接造印机，请直接摸已经备好的印。在线铸造只在本机后端打开时可用。";
 }
@@ -77,8 +78,8 @@ function inputMode(next: "text" | "photo", focus = false) {
 }
 textTab.addEventListener("click", () => inputMode("text"));
 photoTab.addEventListener("click", () => inputMode("photo"));
-$("mode-text").addEventListener("click", () => { toggle.checked = false; inputMode("text"); availability(); prompt.focus(); });
-$("mode-photo").addEventListener("click", () => { toggle.checked = false; inputMode("photo"); availability(); photo.focus(); });
+$("mode-text").addEventListener("click", () => { toggle.checked = staticDemo; inputMode("text"); availability(); prompt.focus(); });
+$("mode-photo").addEventListener("click", () => { toggle.checked = staticDemo; inputMode("photo"); availability(); photo.focus(); });
 $("mode-offline").addEventListener("click", () => { toggle.checked = true; if (!pending) inputMode("text"); availability(); });
 for (const tab of [textTab, photoTab]) tab.addEventListener("keydown", (event) => {
   if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
@@ -312,7 +313,10 @@ form.addEventListener("submit", (event) => {
   const cached = mode === "text" ? cachedSeal(prompt.value, defs, entries) : undefined;
   if (cached) { clearError(); void showSeal(cached, "cache", true); return; }
   if (offline()) {
-    error(mode === "photo" ? "照片铸造需要联网。现在可以先选大象、蓝鲸或甬钟，完整体验翻面和拓印。" : "这件还没有备好。离线时可以试试大象、蓝鲸或甬钟。", () => $("quick-picks").querySelector("button")?.focus(), "先摸摸已备好的印"); return;
+    const photoMessage = staticDemo
+      ? "照片铸造需要打开本机后端。试用版可以先体验大象、蓝鲸或甬钟。"
+      : "照片铸造需要联网。现在可以先选大象、蓝鲸或甬钟，完整体验翻面和拓印。";
+    error(mode === "photo" ? photoMessage : "这件还没有备好。离线时可以试试大象、蓝鲸或甬钟。", () => $("quick-picks").querySelector("button")?.focus(), "先摸摸已备好的印"); return;
   }
   const file = photo.files?.[0] ?? selectedPhoto;
   if (mode === "photo" && !file) { error("请先选择一张照片。"); photo.focus(); return; }
